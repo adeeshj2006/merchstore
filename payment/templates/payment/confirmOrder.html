@@ -1,0 +1,110 @@
+{%extends 'base.html'%}
+{% load static %}
+{% block pagename %}Checkout{% endblock pagename %}
+{%block content%}
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Confirm Your Order</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Recheck your order...</p>
+        </div>
+    </div>
+</header>
+<!-- Section-->
+<br>
+{%if products%}
+<div class="container">
+  <div class="card">
+    <div class="card-header">
+      Your Order
+    </div>
+    <div class="card-body">
+        <div class="product my-3">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Image</th>
+                <th scope="col">Product Name</th>
+                <th scope="col">Artist</th>
+                <th scope="col">Price Per Quantity</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Net Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for product in products %}
+              <tr class="table-secondary">
+                <td scope="row">
+                  <div style="height: 40px; width: 40px; background-image: url({{product.main_image.image.url}}); background-size: cover; border-radius: 5%;"></div>
+                </td>
+                <td>{{product.name}}</td>
+                <td>{{product.artist}}</td>
+                <td>
+                  {% if product.is_sale %}
+                  {{product.sale_price}}
+                  {% else %}
+                  {{product.price}}
+                  {%endif%}
+                </td>
+                <td>
+                  {{product.quantity}}
+                </td>
+                <td>{{product.netprice}}</td>
+              </tr>
+              {% endfor %}
+              <tr class="table-primary" style="border-top:3px solid black">
+                <td></td>
+                <td></td>
+                
+                <th colspan="1">Subtotal:</th>
+                <td>{{data.subtotal}}</td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr class="table-secondary">
+                <td></td>
+                <td></td>
+                
+                <td colspan="1">Delivery Charge:</td>
+                <td>{{data.deliveryCharge}}</td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr class="table-success"  style="border-top:3px solid black; border-bottom: 3px solid black;">
+                <td></td>
+                <td></td>
+                
+                <th colspan="1">Total:</th>
+                <th>{{data.total}}</th>
+                <td></td>
+                <td></td>
+
+              </tr>
+            </tbody>
+          </table>
+          <div class="d-flex justify-content-center">
+            <div class="d-flex">
+              <a href="{%url 'cart_summary'%}" class="btn btn-outline-secondary mx-2">Go Back</a>
+              <a href="{%url 'confirmPersonalDetails'%}" class="btn btn-success ms-auto mx-2">Proceed</a>
+            </div>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+{%else%}
+<center>
+  <div class="container">
+    <div class="row" style="display: inline-block;">
+      <img src="{% static "assets/empty-cart.png" %}" style="width:50%">
+      <h4>Your cart is empty!</h4>
+      <p><a href="{% url 'home'%}">Get the best quality merch!</a></p>
+    </div>
+  </div>
+</center>
+{%endif%}
+
+<br><br><br>
+{%endblock%}

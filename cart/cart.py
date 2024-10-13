@@ -133,6 +133,4 @@ class Cart():
                         total += product.sale_price*qty
                     else:
                         total += product.price*qty
-                        
-
         return total

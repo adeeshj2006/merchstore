@@ -23,11 +23,16 @@
     <button class="btn btn-secondary" type="submit">
         Update Profile
     </button>
+    <br><br>
 </form>
-<br>
-<a href="{% url 'update_password' %}" class="btn btn-secondary" type="submit">
+<div class="d-flex justify-content-center">
+<a href="{% url 'update_info' %}" class="btn btn-outline-secondary mx-2" type="submit">
+    Change Contact Info
+</a>
+<a href="{% url 'update_password' %}" class="btn btn-outline-secondary mx-2" type="submit">
     Change Password
 </a>
+</div>
 </div>
 </center>
 </div>

@@ -52,7 +52,7 @@
                             <div class="card-body">
                                 <!-- Product name-->
                                 <h5 class="fw-bold col-product-name text-truncate">{{product.name}}</h5>
-                                <a href="#" class="normal-a-link"><h6 class="fw-bold col-product-artist">@{{product.artist}}</h6></a>
+                                <a href="#" class="normal-a-link" style="position: relative; z-index: 50;"><h6 class="fw-bold col-product-artist">@{{product.artist}}</h6></a>
                                 <!-- Product price-->
                                 {% if product.is_sale %}
                                     <strike class="col-product-striked-price">₹ {{product.price}}</strike>  <span class="col-product-price">₹ {{product.sale_price}}</span>
