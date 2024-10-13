@@ -1,0 +1,60 @@
+<!-- Navigation-->
+<nav class="navbar navbar-expand-lg navbar-light bg-light-red navbar-collapse sticky-lg-top">
+    <div class="container px-4 px-lg-5">
+        
+        <a class="navbar-brand untouch" style="cursor: default; " href="{% url 'home' %}">WebsiteName</a>
+        <!-- Cart Icon -->
+        <form class="d-flex" style="min-width: 100px;">
+            <a href="{% url 'cart_summary' %}" class="btn btn-outline-dark container-fluid">
+                <!-- <span><i class="bi-cart-fill me-1 col"></i></span> -->
+                <span>Cart</span>
+                <span class="badge col bg-dark text-white ms-1 rounded-pill" id="cart_qty">{{cart|length}}</span>
+            </a>
+        </form>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+        
+        <!-- Navbar Links -->
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                <li class="nav-item"><a class="nav-link active" aria-current="page" href="{% url "home" %}">Home</a></li>
+                
+                <li class="nav-item"><a class="nav-link" href="{% url "discover" %}">Design</a></li>
+                
+                {% if user.is_authenticated %}
+                {% if user.is_superuser %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin Panel</a>
+                    <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <li><a class="dropdown-item" href="/admin">Admin Panel </a></li>
+                        <li><a class="dropdown-item" href="{% url "addProductImage" %}">Add Product Images</a></li>
+                        <li><a class="dropdown-item" href="{% url "notYet" %}">Add Discounts</a></li>
+                    </ul>
+                    {% comment %} <li class="nav-item"><a class="nav-link" href="{% url "" %}">Add Image</a></li> {% endcomment %}
+                {% endif %}
+                <li class="nav-item"><a class="nav-link" href="{% url "logout" %}">Logout</a></li>
+                <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Profile</a>
+                <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                    <li><a class="dropdown-item" href="{% url "update_profile" %}">Name and Email</a></li>
+                    <li><a class="dropdown-item" href="{% url "update_info" %}">Address and Phone Number</a></li>
+                </ul>
+                {% else %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'register' %}">Register</a></li>
+                {% comment %} <!-- <li class="nav-item"><a class="nav-link" href="{% url 'register_influencer' %}">Register for Influencers</a></li> --> {% endcomment %}
+                {% endif %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'category_summary' %}">Categories</a></li>
+                
+            </ul>
+        </div>
+        <!-- Search Bar -->
+        <div class="container-fluid nav-item my-2">
+            <form class="d-flex" role="search" method="get" action="{%url 'search'%}">
+                <input class="form-control" placeholder="Search" aria-label="Search" name="searched" style="border-radius: 10px 0 0 10px;">
+                <button class="btn btn-secondary" type="submit" style="border-radius: 0 10px 10px 0;"><i class="bi bi-search"></i></button>
+          </form>
+        </div>
+    </div>
+</nav>

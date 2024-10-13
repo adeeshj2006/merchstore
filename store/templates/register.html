@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block pagename %}Register{% endblock pagename %}
+{% block content %}
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Register</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Register a new account</p>
+        </div>
+    </div>
+</header>
+
+<!--Register Form-->
+<br><br>
+<div class="container">
+    <div class="row">
+        <center>
+<div class="col-8">
+<form method="POST" action="{% url 'register'%}">
+    {%csrf_token%}
+    {{form.as_p}}
+    <div class="mb-3">
+        Already have an account? <a href="{% url "login" %}">Login here</a>
+      </div>
+    <button class="btn btn-secondary" type="submit">
+        Register
+    </button>
+  </form>
+</div>
+</center>
+</div>
+</div>
+<br><br>
+{% endblock content %}

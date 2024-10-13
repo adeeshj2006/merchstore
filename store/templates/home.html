@@ -1,0 +1,74 @@
+{%extends 'base.html'%}
+{% block pagename %}Home{% endblock pagename %}
+{%block content%}
+<!-- Header-->
+<header class="bg-blue-black py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Home Page</h1>
+            <p class="lead fw-normal text-white-50 mb-0"></p>
+        </div>
+    </div>
+</header>
+
+
+
+<!-- Products-->
+<section class="py-5">
+    <div class="row">
+        <div class="col-12">
+        {% if user.is_authenticated %}
+            <!-- Greetings if user is logged in -->
+            <h2 class="fw-bold col-product-name px-2">Hi there, {{ user.first_name }}</h2>
+        {% endif %}
+        </div>
+        <div class="col-2" style="border:1px solid black; height: 100vh;">
+        </div>
+        <div class="col-10">
+        {% for name, productList in data.items %}
+            <!-- {{name}} -->
+            <div class="container px-4 px-lg-5 mt-5">
+                <h2 style="font-weight: 750; letter-spacing: -.05cap;">{{name}}</h2>
+                <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-3 row-cols-xl-4 justify-content-center">
+                    {% for product in productList %}
+                    <div class="col mb-2">
+                        <div class="card h-100">
+                            <!-- Badges -->
+                            <div class="badge-container position-absolute" style="margin-left: 0; margin-top: 0; margin-right:0.5rem;">
+                                {% if product.is_sale %}
+                                    <span class="badge bg-badge-red">Sale</span>
+                                {% endif %}
+                                {% if product.is_limited_drop %}
+                                    <span class="badge bg-badge-yellow">Limited</span>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Product image-->
+                            <div class="no-overflow">
+                                <img class="card-img-top hover-zoom" src="{{product.main_image.image.url}}" alt="{{product.name}}" />
+                            </div>
+                            
+                            <!-- Product details-->
+                            <div class="card-body">
+                                <!-- Product name-->
+                                <h5 class="fw-bold col-product-name text-truncate">{{product.name}}</h5>
+                                <a href="#" class="normal-a-link"><h6 class="fw-bold col-product-artist">@{{product.artist}}</h6></a>
+                                <!-- Product price-->
+                                {% if product.is_sale %}
+                                    <strike class="col-product-striked-price">₹ {{product.price}}</strike>  <span class="col-product-price">₹ {{product.sale_price}}</span>
+                                {% else %}
+                                    <span class="col-product-price">₹ {{product.price}}</span>
+                                {% endif %}
+                        </div>
+                        <a href="{% url 'product' product.keyname %}" class="normal-a-link stretched-link">
+                        </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+        </div>
+    </div>
+</section>
+{%endblock%}

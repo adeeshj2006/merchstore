@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block pagename %}Register{% endblock pagename %}
+{% block content %}
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Profile</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Update your profile</p>
+        </div>
+    </div>
+</header>
+
+<!--Register Form-->
+<br><br>
+<div class="container">
+    <div class="row">
+        <center>
+<div class="col-8">
+<form method="POST" action="{% url 'update_profile'%}">
+    {%csrf_token%}
+    {{user_form.as_p}}
+    <button class="btn btn-secondary" type="submit">
+        Update Profile
+    </button>
+</form>
+<br>
+<a href="{% url 'update_password' %}" class="btn btn-secondary" type="submit">
+    Change Password
+</a>
+</div>
+</center>
+</div>
+</div>
+<br><br>
+{% endblock content %}
