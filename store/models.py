@@ -158,8 +158,6 @@ class Product(models.Model): # Products
         product.inCartAll += 1
         product.save()
 
-    
-
 class Reviews(models.Model):
     username = models.ForeignKey(Profile, on_delete=models.CASCADE)
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
@@ -194,16 +192,3 @@ class ProductImages(models.Model): # Images for Products
 class DiscountsAndOffers(models.Model):
     products = models.ManyToManyField(Product)
     discountPercentage = models.DecimalField(name="Discount (in %)", max_digits=4, decimal_places=2)
-
-class Order(models.Model): # Order 
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
-    customer = models.ForeignKey(Customer, on_delete=models.CASCADE)
-    quantity = models.IntegerField(default=1)
-    address = models.CharField(max_length=100, default='', blank=True)
-    phone = models.CharField(max_length=12, default='', blank=True)
-    date = models.DateField(default=datetime.datetime.today)
-    status = models.BooleanField(default=False)
-    
-    
-    def __str__(self):
-        return self.product

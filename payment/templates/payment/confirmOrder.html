@@ -15,83 +15,44 @@
 <br>
 {%if products%}
 <div class="container">
-  <div class="card">
+  <center>
+  <div class="card d-flex" style="width:fit-content; min-width: 50%;">
     <div class="card-header">
-      Your Order
+      <h4>Your Order</h4>
     </div>
-    <div class="card-body">
-        <div class="product my-3">
-          <table class="table">
-            <thead>
-              <tr>
-                <th scope="col">Image</th>
-                <th scope="col">Product Name</th>
-                <th scope="col">Artist</th>
-                <th scope="col">Price Per Quantity</th>
-                <th scope="col">Quantity</th>
-                <th scope="col">Net Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for product in products %}
-              <tr class="table-secondary">
-                <td scope="row">
-                  <div style="height: 40px; width: 40px; background-image: url({{product.main_image.image.url}}); background-size: cover; border-radius: 5%;"></div>
-                </td>
-                <td>{{product.name}}</td>
-                <td>{{product.artist}}</td>
-                <td>
-                  {% if product.is_sale %}
-                  {{product.sale_price}}
-                  {% else %}
-                  {{product.price}}
-                  {%endif%}
-                </td>
-                <td>
-                  {{product.quantity}}
-                </td>
-                <td>{{product.netprice}}</td>
-              </tr>
-              {% endfor %}
-              <tr class="table-primary" style="border-top:3px solid black">
-                <td></td>
-                <td></td>
-                
-                <th colspan="1">Subtotal:</th>
-                <td>{{data.subtotal}}</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr class="table-secondary">
-                <td></td>
-                <td></td>
-                
-                <td colspan="1">Delivery Charge:</td>
-                <td>{{data.deliveryCharge}}</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr class="table-success"  style="border-top:3px solid black; border-bottom: 3px solid black;">
-                <td></td>
-                <td></td>
-                
-                <th colspan="1">Total:</th>
-                <th>{{data.total}}</th>
-                <td></td>
-                <td></td>
-
-              </tr>
-            </tbody>
-          </table>
-          <div class="d-flex justify-content-center">
-            <div class="d-flex">
-              <a href="{%url 'cart_summary'%}" class="btn btn-outline-secondary mx-2">Go Back</a>
-              <a href="{%url 'confirmPersonalDetails'%}" class="btn btn-success ms-auto mx-2">Proceed</a>
-            </div>
-          </div>
-        </div>
+    <div>
+      <table class="table" style="margin-bottom:0;">
+        {% for product in products %}
+        <tr style="border-top: 1px dashed black; border-bottom: 1px dashed black;">
+        <tr>
+          <th>Name:</th>
+          <td>{{product.name}}</td>
+        </tr>
+        <tr>
+          <th>Price:</th>
+          <td>
+            {%if product.is_sale%}
+            {{product.sale_price}} x {{product.quantity}} = {{product.netprice}}
+            {%else%}
+            {{product.price}}
+            {%endif%}
+          </td>
+        </tr>
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="border-top: 1px solid black; padding-top: 20px;" class="mb-4">
+      <span style="">Subtotal: </span><span>{{data.subtotal}}</span><br>
+      <span style="">Delivery Charge: </span><span>{{data.deliveryCharge}}</span><br><br>
+      <span style="font-weight: 700; font-size:large;">Total: </span><span style="font-weight: 700; font-size:large;">{{data.total}}</span><br>
+    </div>
+    <div class="d-flex justify-content-center mb-4">
+      <a href="{% url 'cart_summary'%}" class="btn btn-outline-secondary mx-2">Go Back</a>
+      <a href="{% url 'confirmPersonalDetails'%}" class="btn btn-success mx-2">Proceed</a>
     </div>
   </div>
+  </div>
+</center>
 </div>
 
 {%else%}

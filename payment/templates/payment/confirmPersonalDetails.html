@@ -6,14 +6,46 @@
 <header class="bg-dark py-5">
     <div class="container px-4 px-lg-5 my-5">
         <div class="text-center text-white">
-            <h1 class="display-4 fw-bolder">Confirm Your Order</h1>
-            <p class="lead fw-normal text-white-50 mb-0">Recheck your order...</p>
+            <h1 class="display-4 fw-bolder">Confirm Your Details</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Recheck your details...</p>
         </div>
     </div>
 </header>
 <!-- Section-->
 <br>
-
+<div class="container">
+    <center>
+        <div class="card d-flex" style="width: fit-content; min-width: 50%;">
+            <div class="card-header"><h4>Name and Contact Details:</h4></div>
+            <div>
+                <table class="table" style="margin-bottom:0;">
+                    <tr>
+                        <th>Name:</th>
+                        <td>{{userinfo.first_name}} {{userinfo.last_name}}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone:</th>
+                        <td>{{userinfo.phone_number}}</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{userinfo.email}}</td>
+                    </tr>
+                    <tr>
+                        <th>Address</th>
+                        <td>{{userinfo.address}}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="d-flex justify-content-center mb-4 mt-4">
+                <a href="{% url 'cart_summary'%}" class="btn btn-outline-secondary mx-2">Go Back</a>
+                <a href="{% url 'update_profile'%}" class="btn btn-secondary mx-2">Edit Details</a>
+                <a href="{% url 'confirmPersonalDetails'%}" class="btn btn-success mx-2">Proceed</a>
+              </div>
+            </div>
+        </div>
+    </center>
+</div>
 
 <br><br><br>
 {%endblock%}

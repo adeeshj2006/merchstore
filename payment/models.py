@@ -2,19 +2,10 @@ from django.db import models
 from django.contrib.auth.models import User
 from store.models import Product, Profile
 
-class ShippingAddress(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
-
-    class Meta:
-        verbose_name_plural = "Shipping Addresses"
-
-    def __str__(self):
-        return self.user
-    
 class Order(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     shipping_address = models.TextField(max_length=500, editable=False)
-    amount = models.DecimalField(max_digits=8, decimal_places=2, editable=False, default=0)
+    amount = models.DecimalField(max_digits=8, decimal_places=2, default=0)
     date = models.DateField(auto_now_add=True)
     isCancelled = models.BooleanField(default=False)
     isReturned = models.BooleanField(default=False)
@@ -30,7 +21,7 @@ class Order(models.Model):
         super().save(*args, **kwargs)
 
         self.shipping_address = address
-        orders = OrderItem.objects.filter(order=self)
+        orders = OrderItem.objects.filter(order=self.pk)
         if orders:
             for order in orders:
                 self.amount += order.price
