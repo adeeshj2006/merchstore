@@ -33,7 +33,7 @@ def cart_summary(request):
     cart = Cart(request)
     cart_products = cart.get_prods
     quantities = cart.get_quant()
-    print(quantities)
+    # print(quantities)
     
     noOfProducts = 0
     for id,quantity in quantities.items():
