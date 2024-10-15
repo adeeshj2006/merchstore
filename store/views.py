@@ -1,3 +1,4 @@
+from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from .models import Product, Category, Profile, ProductImages
 from django.contrib.auth.decorators import user_passes_test
@@ -55,7 +56,7 @@ def setScore(queryset=Product.objects.all()):
         productDate = product.date
         dateDifference = (today - productDate).days
 
-        newnessFactor = 1+kappa*(1-dateDifference/30) if dateDifference<30 else 1
+        newnessFactor = 1+kappa*(1-dateDifference/optimumDays) if dateDifference<optimumDays else 1
 
         power = (alpha * math.log10(1+views)) + (beta*discount) + (gamma*limitedStock) + (delta*math.pow(rating, 2)) - (epsilon*(priceDeviation**2)) + (zeta*math.log10(1+ctr)) + (eta*math.log10(searches+1))
 
@@ -72,7 +73,7 @@ def setScore(queryset=Product.objects.all()):
 def setProductMainImage(queryset, index=1):
     for product in queryset:
         product.main_image = ProductImages.objects.get(product=product, index=index)
-def updateLoadCount(queryset):
+def increaseLoads(queryset):
     for product in queryset:
         Product.updateLoadCount(product)
 def is_admin(user):
@@ -83,7 +84,6 @@ def notYet(request):
 
 def home(request):
     allProducts = Product.objects.all()
-    images_prefetch = ProductImages.objects.filter(index=1)
     setScore()
     bestPicks = allProducts.order_by("-score", "-views", "pk")[:4]
     mostViewed = allProducts.order_by("-views", "-score", "pk")[:4]
@@ -99,8 +99,8 @@ def home(request):
         "Latest": newestProds
     }
     for name, queryset in data.items():
+        increaseLoads(queryset)
         setProductMainImage(queryset)
-        updateLoadCount(queryset)
 
 
     return render(request, 'home.html', {'data':data})

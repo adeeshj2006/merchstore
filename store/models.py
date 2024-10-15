@@ -100,39 +100,39 @@ class Product(models.Model): # Products
     name = models.CharField(max_length=100)
     keyname = models.CharField(max_length=100, default="", unique=True)
     price = models.DecimalField(default=0, max_digits=7, decimal_places=2)
+
+    # Other Details
     category = models.ForeignKey(Category, on_delete=models.CASCADE, default=1)
     artist = models.ForeignKey(Artist, on_delete=models.CASCADE, blank=True, null=True, default=1)
     description = models.CharField(max_length=1000, default='', blank=True, null=True)
     sizes = models.ManyToManyField(Size)
     maxQuantityPerOrder = models.PositiveSmallIntegerField(default=5)
     date = models.DateField(auto_now_add=True)
-
     tags = models.ManyToManyField(Tag, verbose_name="Tags")
-
     score = models.PositiveSmallIntegerField(default=1)
 
     # Sales Part
     is_sale = models.BooleanField(default=False)
     sale_price = models.DecimalField(default=0, max_digits=7, decimal_places=2)
     discount = models.SmallIntegerField(default=0, editable=False)
-
     
     # Limited drop
     is_limited_drop = models.BooleanField(default=False)
 
     # Data points
     # loads = models.PositiveIntegerField(default=0)
-    loads = models.PositiveBigIntegerField(default=1)
-    views = models.PositiveIntegerField(default=1)
-    searches = models.PositiveIntegerField(default=0)
-    inCartAll = models.PositiveIntegerField(default=0)
-    rating = models.DecimalField(max_digits=5, decimal_places=4, default=5)
-    noOfRatings = models.PositiveIntegerField(default=1)
-
-
+    loads = models.PositiveBigIntegerField(default=1, verbose_name="Number of Times Loaded") # Number of times the product was loaded to the screen
+    views = models.PositiveIntegerField(default=1, verbose_name="Number of views")
+    searches = models.PositiveIntegerField(default=0, verbose_name="Number of searches")
+    inCartAll = models.PositiveIntegerField(default=0, verbose_name="Number of Cart Additions")
+    rating = models.DecimalField(max_digits=5, decimal_places=4, default=5, verbose_name="Rating")
+    noOfRatings = models.PositiveIntegerField(verbose_name = "Number of Ratings", default=1)
+    noOfOrders = models.PositiveIntegerField(verbose_name="Number of Orders", default=0)
+    noOfReturns = models.PositiveIntegerField(verbose_name="Number of Returns", default=0)
+    noOfCancels = models.PositiveIntegerField(verbose_name="Number of Cancellations", default=0)
 
     def __str__(self):
-        return f"{self.name} => {self.score}"
+        return str(self.name)
     
     def save(self, *args, **kwargs):
         if User.is_staff:
@@ -140,7 +140,7 @@ class Product(models.Model): # Products
                 self.discount = int(100*(1-self.sale_price/self.price))
             else:
                 self.discount = 0
-            super().save(*args, **kwargs)
+        super().save(*args, **kwargs)
     
     def updateLoadCount(product):
         product.loads += 1

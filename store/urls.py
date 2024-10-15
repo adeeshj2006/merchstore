@@ -16,5 +16,5 @@ urlpatterns = [
     path('product/<str:keyname>', views.product, name='product'),
     path('category/<str:keyname>', views.category, name='category'),
     path('category_summary/', views.category_summary, name='category_summary'),
-    path('notyet/', views.notYet, name="notYet")
+    path('notyet/', views.notYet, name="notYet"),
 ]

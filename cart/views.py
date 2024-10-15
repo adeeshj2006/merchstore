@@ -3,6 +3,7 @@ from .cart import Cart
 from store.models import Product
 from django.http import JsonResponse
 from django.contrib import messages
+from django.db import transaction
 
 def cart_add(request):
     # Get the cart
@@ -14,13 +15,9 @@ def cart_add(request):
         product_qty = int(request.POST.get('product_qty'))
 
         # lookup product in DB
-        product = get_object_or_404(Product, id=product_id)
-        product.inCartAll += 1
-        product.save()
-        
-        # Save to session
+        product = Product.objects.get(id = product_id)
         cart.add(product=product, quantity=product_qty)
-        
+
         # getting cart quantity
         cart_quantity = cart.__len__()
         

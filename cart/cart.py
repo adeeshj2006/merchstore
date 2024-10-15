@@ -1,4 +1,5 @@
 from store.models import Product, Profile, ProductImages
+from django.db.models import F
 
 def setProductMainImage(query, index=1):
     for product in query:
@@ -22,7 +23,6 @@ class Cart():
     def add(self, product, quantity):
         product_id = str(product.id)
         product_qty = str(quantity)
-        
         # if product is already in cart --> update cart
         if product_id in self.cart:
             pass

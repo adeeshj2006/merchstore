@@ -122,6 +122,7 @@ def newOrder(request):
                     quantity = product.quantity
                 )
                 orderitem.save()
+                product.noOfOrders += 1
                 cart.delete(product=product.pk)
                 
 
@@ -140,3 +141,6 @@ def newOrder(request):
     else:
         messages.success(request, message="There was some error.")
         return redirect('home')
+    
+def trackOrder(request):
+    pass

@@ -28,7 +28,7 @@ class ProfileInline(admin.StackedInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-	list_display = ['name', 'price', 'rating', 'score']  # Customize the list view if necessary
+	list_display = ['name', 'price', 'score']  # Customize the list view if necessary
 	filter_horizontal = ['sizes', 'tags']  # Makes the ManyToManyField more user-friendly
 	ordering = ["-score"]
 
