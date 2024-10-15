@@ -1,5 +1,4 @@
-from django.db import models
-
+from django.db import models, transaction
 import datetime
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
@@ -154,9 +153,16 @@ class Product(models.Model): # Products
         product.searches += 1
         product.save()
 
-    def updateProductCartCount(product):
-        product.inCartAll += 1
-        product.save()
+
+
+    def updateProductCartCount(self):
+        with transaction.atomic():
+            product = Product.objects.select_for_update().get(id=self.id)
+            product.inCartAll += 1
+            product.save()
+        product.refresh_from_db()
+
+
 
 class Reviews(models.Model):
     username = models.ForeignKey(Profile, on_delete=models.CASCADE)

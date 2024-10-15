@@ -113,12 +113,11 @@
 
 <br><br><br><br><br><br><br><br><br><br>
 <script>
-  // Check if the button is pressed
   $(document).on('click', '#add-cart', function(e){
     e.preventDefault();
-    // To add to cart (without refreshing the webpage)
+    
     $.ajax({
-      type:'POST',
+      type: 'POST',
       url: "{% url 'cart_add' %}",
       data: {
         product_id: $('#add-cart').val(),
@@ -126,16 +125,34 @@
         csrfmiddlewaretoken: '{{csrf_token}}',
         action: 'post'
       },
-      success: function(json){
-        document.getElementById('cart_qty').innerHTML = json.qty
-        // console.log(json)
-        location.reload();
-        
-      },
-      error: function(xhr, errmsg, err){
+      success: function(json) {
+        // Log the JSON response to check if messages are being sent
+        console.log(json);
 
+        // Update the cart quantity displayed
+        document.getElementById('cart_qty').innerHTML = json.qty;
+
+        // Clear any previous alert messages
+        $('.alert-container').empty();
+
+        // Display success messages dynamically
+        if (json.messages) {
+          json.messages.forEach(function(message) {
+            $('.alert-container').append(`
+              <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            `);
+          });
+        }
       },
+      error: function(xhr, errmsg, err) {
+        console.log('Error: ' + errmsg);
+      }
     });
-  })
+  });
 </script>
+
+
 {% endblock content %}
