@@ -1,6 +1,11 @@
 {% extends "base.html" %}
-{% block pagename %}{{product.name}}{% endblock pagename %}
+{% block pagename %}{{product.name}} : {{product.artist}}{% endblock pagename %}
+
 {% block content %}
+<div class="alert alert-warning alert-dismissible show" id="message" role="alert" style="display:none;">
+  Product added to the cart!
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
 <div class="container mt-5">
   <div class="row">
     <!-- Product Carousel -->
@@ -126,26 +131,11 @@
         action: 'post'
       },
       success: function(json) {
-        // Log the JSON response to check if messages are being sent
-        console.log(json);
-
+        console.log(json); // Check the response in the console
+    
         // Update the cart quantity displayed
         document.getElementById('cart_qty').innerHTML = json.qty;
-
-        // Clear any previous alert messages
-        $('.alert-container').empty();
-
-        // Display success messages dynamically
-        if (json.messages) {
-          json.messages.forEach(function(message) {
-            $('.alert-container').append(`
-              <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                ${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-              </div>
-            `);
-          });
-        }
+        $('#message').css('display', 'block')
       },
       error: function(xhr, errmsg, err) {
         console.log('Error: ' + errmsg);

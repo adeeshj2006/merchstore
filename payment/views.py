@@ -124,7 +124,8 @@ def newOrder(request):
                 orderitem.save()
                 product.noOfOrders += 1
                 cart.delete(product=product.pk)
-                
+            
+            order = Order.objects.get(id = order.pk)
 
             data = {
                 'user': user,

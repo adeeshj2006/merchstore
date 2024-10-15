@@ -3,32 +3,41 @@ from .cart import Cart
 from store.models import Product
 from django.http import JsonResponse
 from django.contrib import messages
-# from django.db import transaction
+from django.db import transaction
+
+from django.contrib import messages
+from django.http import JsonResponse
 
 def cart_add(request):
     # Get the cart
     cart = Cart(request)
-    # test for POST
+
+    # Check for POST request
     if request.POST.get('action') == 'post':
-        # Get Stuff
-        product_id = int(request.POST.get('product_id')) # get the product id from product.html page
-        product_qty = int(request.POST.get('product_qty'))
+        product_id = int(request.POST.get('product_id'))  # Get product id
+        product_qty = int(request.POST.get('product_qty'))  # Get product quantity
 
-        # lookup product in DB
-        product = Product.objects.get(id = product_id)
-        product.updateProductCartCount()
-        cart.add(product=product, quantity=product_qty)
+        try:
+            # Lookup product in DB
+            product = Product.objects.get(id=product_id)
+            product.updateProductCartCount()
+            cart.add(product=product, quantity=product_qty)
 
-        # getting cart quantity
+            # Set the success message
+            messages.success(request, "Product added to the cart!")
+
+        except Product.DoesNotExist:
+            messages.error(request, "Product not found.")
+        except Exception as e:
+            messages.error(request, f"An error occurred: {str(e)}")
+
+        # Prepare the response with cart quantity and messages
         cart_quantity = cart.__len__()
-        messages.success(request, ("Product added to the cart!"))
-        messages_list = []
-        for message in messages.get_messages(request):
-            messages_list.append(str(message))
-        
+        messages_list = [str(message) for message in messages.get_messages(request)]
         response = JsonResponse({'qty': cart_quantity, 'messages': messages_list})
-        
+
         return response
+
 
 def cart_summary(request):
 	# Get the cart
