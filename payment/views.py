@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from .models import Order, OrderItem
+from order.models import Order, OrderItem
 from cart.cart import Cart
 from django.contrib import messages
 from store.models import ProductImages, Product, Profile
@@ -134,7 +134,7 @@ def newOrder(request):
                 'total': total,
                 'order': order
             }
-            
+            messages.success(request, message=f"Order Placed! Order Number = {order.orderID}")
             return render(request, 'payment/newOrder.html', {'data': data})
         else:
             messages.success(request, message="Please login or register")
@@ -142,6 +142,3 @@ def newOrder(request):
     else:
         messages.success(request, message="There was some error.")
         return redirect('home')
-    
-def trackOrder(request):
-    pass

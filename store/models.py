@@ -24,21 +24,6 @@ class Customer(models.Model): # Customers
     def __str__(self):
         return f'{self.first_name} {self.last_name}'
 
-class Artist(models.Model): # Influencer / Artist
-    username = models.CharField(max_length=100)
-    first_name = models.CharField(max_length=50)
-    last_name = models.CharField(max_length=50)
-    main_account = models.CharField(max_length=100)
-    side_account1 = models.CharField(max_length=100, blank=True, null=True)
-    side_account2 = models.CharField(max_length=100, blank=True, null=True)
-    side_account3 = models.CharField(max_length=100, blank=True, null=True)
-    phone = models.CharField(max_length=12)
-    email = models.EmailField(max_length=100)
-    # password = models.CharField(max_length=100)
-
-    def __str__(self):
-        return self.username
-
 class Profile(models.Model): # Customer Profile
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     date_modified = models.DateTimeField(User, auto_now=True)
@@ -102,7 +87,6 @@ class Product(models.Model): # Products
 
     # Other Details
     category = models.ForeignKey(Category, on_delete=models.CASCADE, default=1)
-    artist = models.ForeignKey(Artist, on_delete=models.CASCADE, blank=True, null=True, default=1)
     description = models.CharField(max_length=1000, default='', blank=True, null=True)
     sizes = models.ManyToManyField(Size)
     maxQuantityPerOrder = models.PositiveSmallIntegerField(default=5)
@@ -161,8 +145,6 @@ class Product(models.Model): # Products
             product.inCartAll += 1
             product.save()
         product.refresh_from_db()
-
-
 
 class Reviews(models.Model):
     username = models.ForeignKey(Profile, on_delete=models.CASCADE)

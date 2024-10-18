@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% block pagename %}Social Media | {{user.username}}{% endblock pagename %}
+{% block content %}
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Add your social media handles</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Customize your merch according to your audience!</p>
+        </div>
+    </div>
+</header>
+
+<!--Register Form-->
+<br><br>
+<div class="container">
+    <div class="row">
+        <center>
+<div class="col-8">
+<form method="POST" action="{% url 'artistInfo'%}">
+    {%csrf_token%}
+    <div class="input-group mb-3">
+        <span class="input-group-text" id="basic-addon1" style="padding:0; overflow:hidden;"><img src="{% static "assets/logos/instagram.png" %}" style="height:40px; width:40px; padding:0;"></span>
+        {{form.instagramAccount}}
+    </div>
+    <div class="input-group mb-3">
+        <span class="input-group-text" id="basic-addon1" style="padding:0; overflow:hidden;"><img src="{% static "assets/logos/youtube.jpg" %}" style="height:40px; max-width:100;width:40px; padding:0;"></span>
+        {{form.youtubeChannel}}
+    </div>
+    <div class="input-group mb-3">
+        <span class="input-group-text" id="basic-addon1" style="padding:0; overflow:hidden;"><img src="{% static "assets/logos/X.png" %}" style="height:40px; width:40px; padding:0;"></span>
+        {{form.XHandle}}
+    </div>
+    <div class="input-group mb-3">
+        <span class="input-group-text" id="basic-addon1" style="padding:0; overflow:hidden;"><img src="{% static "assets/logos/reddit.png" %}" style="height:40px; width:40px; padding:0;"></span>
+        {{form.redditName}}
+    </div>
+    <div class="input-group mb-3">
+        <span class="input-group-text" id="basic-addon1" style="padding:0; overflow:hidden;"><img src="{% static "assets/logos/facebook.png" %}" style="height:40px; width:40px; padding:0;"></span>
+        {{form.facebookID}}
+    </div>
+    <button class="btn btn-secondary" type="submit">
+        Submit
+    </button>
+  </form>
+</div>
+</center>
+</div>
+</div>
+<br><br>
+{% endblock content %}

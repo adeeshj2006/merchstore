@@ -6,5 +6,4 @@ urlpatterns = [
     path('checkout/confirm-personal-details', views.confirmPersonalDetails, name="confirmPersonalDetails"),
     path('make-payment', views.makePayment, name="makePayment"),
     path('new-order', views.newOrder, name="newOrder"),
-    path('track-order', views.trackOrder, name="trackOrder"),
 ]

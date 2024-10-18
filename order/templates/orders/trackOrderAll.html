@@ -1,0 +1,42 @@
+{%extends 'base.html'%}
+{% load static %}
+{% block pagename %}Checkout{% endblock pagename %}
+{%block content%}
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Order Placed</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Your order was successfully placed...</p>
+        </div>
+    </div>
+</header>
+<!-- Section-->
+<br>
+<div class="container">
+    <center>
+        <div class="card d-flex" style="width: fit-content; min-width: 50%;">
+            <div class="card-header"><h4>Track Your Order</h4></div>
+                <div>
+                    <table class="table">
+                        <tr>
+                            <th>Order Number</th>
+                            <th>Status</th>
+                            <th>Address</th>
+                        </tr>
+                    {%for order in orders%}
+                        <tr style="background-color:{{order.color}}">
+                            <td>{{order.orderID}}</td>
+                            <td>{{order.get_status_display}}</td>
+                            <td>{{order.shipping_address}}</td>
+                        </tr>
+                    {%endfor%}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </center>
+</div>
+
+<br><br><br>
+{%endblock%}

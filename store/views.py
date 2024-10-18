@@ -1,6 +1,7 @@
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from .models import Product, Category, Profile, ProductImages
+from artist.models import ArtistProductRelation
 from django.contrib.auth.decorators import user_passes_test
 from cart.cart import Cart
 from django.contrib.auth import authenticate, login, logout
@@ -78,6 +79,9 @@ def increaseLoads(queryset):
         Product.updateLoadCount(product)
 def is_admin(user):
     return user.is_superuser
+def setArtist(queryset):
+    for product in queryset:
+        product.artist = "artist"
 
 def notYet(request):
     return render(request, 'notYet.html', {})
@@ -101,6 +105,7 @@ def home(request):
     for name, queryset in data.items():
         increaseLoads(queryset)
         setProductMainImage(queryset)
+        setArtist(queryset)
 
 
     return render(request, 'home.html', {'data':data})
@@ -173,7 +178,15 @@ def register_user(request):
             messages.success(request, "Username is available! Please fill in your details.")
             return redirect('update_info')
         else:
-            messages.success(request, "There was a problem. Please try again.")
+            if User.objects.exists(username=form.cleaned_data['username']):
+                messages.success(request, 'Username is already taken')
+            elif User.objects.filter(email = form.cleaned_data['email']):
+                messages.success(request, 'Email is already registered. Please login')
+                return redirect('login')
+            elif form.cleaned_data['password1'] != form.cleaned_data['password2']:
+                messages.error(request, "Passwords don't match.")    
+            else:
+                messages.success(request, "There was a problem. Please try again.")
             return redirect('register')
     else:
         return render(request, 'register.html', {'form': form})

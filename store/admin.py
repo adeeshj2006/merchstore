@@ -1,11 +1,10 @@
 from django.contrib import admin
-from .models import Category, Customer, Product, Profile, Artist, ProductImages, Size, Tag
+from .models import Category, Customer, Product, Profile, ProductImages, Size, Tag
 from django.contrib.auth.models import User
 
 admin.site.register(Category)
 admin.site.register(Customer)
 admin.site.register(Profile)
-admin.site.register(Artist)
 admin.site.register(ProductImages)
 admin.site.register(Size)
 
