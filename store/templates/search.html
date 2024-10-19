@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block pagename %}Discover{% endblock pagename %}
+{% block pagename %}{{searched}}{% endblock pagename %}
 {% block content %}
 <!-- Header-->
 <header class="bg-dark py-5">
@@ -63,8 +63,4 @@
 </center>
 
 {% endif %}
-
-
-
-
 {% endblock content %}

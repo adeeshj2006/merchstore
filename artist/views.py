@@ -3,7 +3,7 @@ from store.forms import SignUpForm
 from django.contrib.auth import authenticate, login, logout
 from .forms import ArtistSignUpForm, ArtistInfo
 from store.models import Profile
-from .models import Artist, ArtistProductRelation
+from .models import Artist
 from django.contrib import messages
 from django.contrib.auth.models import User
 
@@ -59,4 +59,6 @@ def artistInfo(request):
         return redirect('registerArtist')
 
 def artistAdminPanel(request):
-    return render(request, 'artist/adminPanel.html', {})
+    user = request.user
+    artist = Artist.objects.get(user=user.id)
+    return render(request, 'artist/adminPanel.html', {'user':user, 'artist':artist})

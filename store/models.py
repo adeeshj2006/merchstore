@@ -2,6 +2,7 @@ from django.db import models, transaction
 import datetime
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
+from artist.models import Artist
 
 
 class Category(models.Model): # Categories of Products
@@ -84,6 +85,7 @@ class Product(models.Model): # Products
     name = models.CharField(max_length=100)
     keyname = models.CharField(max_length=100, default="", unique=True)
     price = models.DecimalField(default=0, max_digits=7, decimal_places=2)
+    artist = models.ForeignKey(Artist, verbose_name="Artist", on_delete=models.CASCADE, default=1)
 
     # Other Details
     category = models.ForeignKey(Category, on_delete=models.CASCADE, default=1)

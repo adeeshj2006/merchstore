@@ -1,6 +1,5 @@
 from django.db import models
 from django.contrib.auth.models import User
-from store.models import Product
 
 # Create your models here.
 class Artist(models.Model): # Influencer / Artist
@@ -14,9 +13,5 @@ class Artist(models.Model): # Influencer / Artist
 
     def __str__(self):
         return self.user.username
-    
-class ArtistProductRelation(models.Model):
-    artist = models.ForeignKey(Artist, on_delete=models.CASCADE)
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
-    date = models.DateField(auto_now_add=True)
+
     

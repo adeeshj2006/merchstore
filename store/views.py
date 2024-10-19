@@ -1,7 +1,6 @@
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from .models import Product, Category, Profile, ProductImages
-from artist.models import ArtistProductRelation
 from django.contrib.auth.decorators import user_passes_test
 from cart.cart import Cart
 from django.contrib.auth import authenticate, login, logout
@@ -79,9 +78,6 @@ def increaseLoads(queryset):
         Product.updateLoadCount(product)
 def is_admin(user):
     return user.is_superuser
-def setArtist(queryset):
-    for product in queryset:
-        product.artist = "artist"
 
 def notYet(request):
     return render(request, 'notYet.html', {})
@@ -105,7 +101,6 @@ def home(request):
     for name, queryset in data.items():
         increaseLoads(queryset)
         setProductMainImage(queryset)
-        setArtist(queryset)
 
 
     return render(request, 'home.html', {'data':data})

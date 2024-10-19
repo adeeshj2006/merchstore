@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block pagename %}Discover{% endblock pagename %}
+{% block content %}
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Search Products</h1>
+            <p class="lead fw-normal text-white-50 mb-0">{{searched}}</p>
+        </div>
+    </div>
+</header>
+
+{% if foundProducts %}
+<section class="py-5">
+    <div class="container px-4 px-lg-5 mt-5">
+        <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
+            <!-- Products come here -->
+            {% for product in products %}
+            <div class="col mb-2">
+            {{product.is_limited}}        
+                    <a href="{% url 'product' product.keyname %}" class="normal-a-link" style="color: black; text-decoration: none;">
+                        <div class="card h-100">
+                            <!-- Badges -->
+                            <div class="badge-container position-absolute" style="margin-left: 0.5rem; margin-top: 0.5rem; margin-right:0.5rem;">
+                                {% if product.is_sale %}
+                                    <span class="badge bg-danger">Sale</span>
+                                {% endif %}
+                                {% if product.is_limited_drop %}
+                                    <span class="badge bg-warning">Limited</span>
+                                {% endif %}
+                            </div>
+                            <!-- Product image-->
+                             <div class="no-overflow">
+                                <img class="card-img-top hover-zoom" src="{{product.main_image.image.url}}" alt=".." />
+                             </div>
+                            <!-- Product details-->
+                            <div class="card-body">
+                                <!-- Product name-->
+                                <h5 class="fw-bolder">{{product.name}}</h5>
+                                <!-- Product price-->
+                                {% if product.is_sale %}
+                                <strike>₹ {{product.price}}</strike>  ₹ {{product.sale_price}}
+                                {% else %}
+                                ₹ {{product.price}}                  
+                                {% endif %}
+
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% else %}
+<center>
+<div class="container row">
+        <h4>The search came up empty!</h4>
+        <p><a href="{% url 'home'%}">Get the best quality merch!</a></p>
+    </div>
+</center>
+
+{% endif %}
+
+
+
+
+{% endblock content %}

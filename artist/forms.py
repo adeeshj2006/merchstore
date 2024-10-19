@@ -37,7 +37,7 @@ class ArtistInfo(forms.ModelForm):
     instagramAccount = forms.CharField(label='', max_length=100, widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'https://www.instagram.com/username/'}))
     youtubeChannel = forms.CharField(label='', max_length=100, widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'https://www.youbube.com/@username/'}))
     XHandle = forms.CharField(label='', max_length=100, widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'https://www.x.com/username/'}))
-    redditName = forms.CharField(label='', max_length=100, widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'https://www.reddit.com/user/username/'}))
+    redditName = forms.CharField(label='', max_length=100, widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'https://www.reddit.com/r/subreddit/'}))
     facebookID = forms.CharField(label='', max_length=100, widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'https://www.facebook.com/username/'}))
     
     class Meta:
