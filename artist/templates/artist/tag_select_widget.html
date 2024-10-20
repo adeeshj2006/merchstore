@@ -1,0 +1,81 @@
+<div class="tag-selector">
+    <input type="text" class="search-input" placeholder="Search tags..." id="{{ widget.attrs.id }}-search">
+    <div id="{{ widget.attrs.id }}-list">
+        {% for group in widget.optgroups %}
+            {% for option in group.1 %}
+                <div class="tag-item {% if option.selected %}selected{% endif %}" data-value="{{ option.value }}">{{ option.label }}</div>
+                
+            {% endfor %}
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    // Select all tag items
+    const tagItems = document.querySelectorAll('#{{ widget.attrs.id }}-list .tag-item');
+
+    // Function to update the list order
+    function updateTagOrder() {
+        const selectedItems = Array.from(tagItems).filter(item => item.classList.contains('selected'));
+        const unselectedItems = Array.from(tagItems).filter(item => !item.classList.contains('selected'));
+        
+        // Clear the list and append selected items first, then unselected items
+        const listContainer = document.getElementById('{{ widget.attrs.id }}-list');
+        listContainer.innerHTML = '';
+        selectedItems.forEach(item => listContainer.appendChild(item));
+        unselectedItems.forEach(item => listContainer.appendChild(item));
+    }
+
+    // Add click event to toggle selection
+    tagItems.forEach(item => {
+        item.addEventListener('click', () => {
+            item.classList.toggle('selected');
+            updateTagOrder();  // Update the list order on selection change
+        });
+    });
+
+    // Search feature
+    const searchInput = document.getElementById('{{ widget.attrs.id }}-search');
+    searchInput.addEventListener('keyup', () => {
+        const filter = searchInput.value.toLowerCase();
+        tagItems.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            item.style.display = text.includes(filter) ? '' : 'none';
+        });
+    });
+</script>
+
+<style>
+    .tag-selector {
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 10px;
+        width: 100%;
+        max-width: 70vw;
+        max-height: 35vh; /* Optional: Limit height for scrolling */
+        overflow-y: auto;  /* Optional: Enable scrolling */
+    }
+    .tag-item {
+        cursor: pointer;
+        padding: 8px;
+        margin: 5px 0;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        transition: background-color 0.2s, border 0.2s;
+    }
+    .tag-item.selected {
+        background-color: #007bff;
+        color: white;
+        border: 1px solid #007bff;
+    }
+    .tag-item:hover {
+        background-color: #f0f0f0;
+    }
+    .search-input {
+        width: 100%;
+        padding: 5px;
+        margin-bottom: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+</style>

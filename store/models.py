@@ -1,9 +1,8 @@
 from django.db import models, transaction
 import datetime
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, AbstractUser
 from django.db.models.signals import post_save
 from artist.models import Artist
-
 
 class Category(models.Model): # Categories of Products
     name = models.CharField(max_length=50)
@@ -81,16 +80,21 @@ class Size(models.Model): # Sizes
         return self.size
 
 class Product(models.Model): # Products
+    class statusOfProduct(models.TextChoices):
+        underReview = 'u', 'Under Review'
+        approved = 'a', 'Approved'
+
     # Main Details
     name = models.CharField(max_length=100)
     keyname = models.CharField(max_length=100, default="", unique=True)
     price = models.DecimalField(default=0, max_digits=7, decimal_places=2)
     artist = models.ForeignKey(Artist, verbose_name="Artist", on_delete=models.CASCADE, default=1)
+    status = models.CharField(max_length=1, choices=statusOfProduct.choices, default='u')
 
     # Other Details
     category = models.ForeignKey(Category, on_delete=models.CASCADE, default=1)
     description = models.CharField(max_length=1000, default='', blank=True, null=True)
-    sizes = models.ManyToManyField(Size)
+    sizes = models.ManyToManyField(Size, blank=True)
     maxQuantityPerOrder = models.PositiveSmallIntegerField(default=5)
     date = models.DateField(auto_now_add=True)
     tags = models.ManyToManyField(Tag, verbose_name="Tags")

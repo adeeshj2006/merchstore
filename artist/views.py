@@ -1,11 +1,12 @@
 from django.shortcuts import render, redirect
-from store.forms import SignUpForm
-from django.contrib.auth import authenticate, login, logout
-from .forms import ArtistSignUpForm, ArtistInfo
+from django.contrib.auth import authenticate, login
+from .forms import ArtistSignUpForm, ArtistInfo, addProductForm
 from store.models import Profile
 from .models import Artist
+from store.models import Product
 from django.contrib import messages
 from django.contrib.auth.models import User
+from store.views import setProductMainImage
 
 
 # Create your views here.
@@ -14,7 +15,6 @@ def registerArtist(request):
     if request.method == 'POST':
         form = ArtistSignUpForm(request.POST)
         if form.is_valid():
-            print(form)
             form.save()
             username = form.cleaned_data['username']
             password = form.cleaned_data['password1']
@@ -49,7 +49,7 @@ def artistInfo(request):
                 artist.user = request.user  # Ensure the user is set
                 artist.save()
                 messages.success(request, "Social media links added successfully.")
-                return redirect('artistAdminPanel')
+                return redirect(f'adminpanel/{request.user.username}')
             else:
                 print(form.errors)
                 return render(request, 'artist/artistInfo.html', {'user': current_user, 'form': form})
@@ -58,7 +58,30 @@ def artistInfo(request):
     else:
         return redirect('registerArtist')
 
-def artistAdminPanel(request):
+def artistAdminPanel(request, username):
+    user = request.user
+    if user.username == username:
+        artist = Artist.objects.filter(user=user.id).first() or 0
+        if artist:
+            maxprice = int(Product.objects.filter(artist=artist).order_by("-price")[0].price)
+            products = Product.objects.filter(artist = artist).order_by("-score")
+            if len(products) == 0:
+                isProducts = False
+            else:
+                isProducts = True
+            setProductMainImage(products)
+                
+            data = {
+                'maxprice' : maxprice,
+                'products' : products,
+                'isProducts': isProducts,
+            }
+            return render(request, 'artist/adminPanel.html', {'user':user, 'artist':artist, 'data':data})
+    messages.error(request, "You cannot access this page.")
+    return redirect('home')
+
+def addProduct(request):
     user = request.user
     artist = Artist.objects.get(user=user.id)
-    return render(request, 'artist/adminPanel.html', {'user':user, 'artist':artist})
+    form = addProductForm()
+    return render(request, 'artist/addProduct.html', {'form':form})

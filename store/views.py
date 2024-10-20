@@ -8,9 +8,11 @@ from django.contrib import messages
 from django.contrib.auth.models import User
 # from django.contrib.auth.forms import UserCreationForm
 # from django import forms
-from .forms import SignUpForm, UpdateUserForm, ChangePasswordForm, UpdateInfoForm, AddProductImageForm
+from artist.models import Artist
+from .forms import SignUpForm, UpdateUserForm, ChangePasswordForm, UpdateInfoForm
 from django.db.models import Q
 import json, math, random
+from django.urls import reverse
 from django.utils import timezone
 
 # def navbar(request):
@@ -134,7 +136,7 @@ def login_user(request):
     if request.method == "POST":
         username = request.POST['username']
         password = request.POST['password']
-        user = authenticate(request, username=username.lower(), password=password)
+        user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
             messages.success(request, "You have been logged in successfully!")
@@ -151,7 +153,9 @@ def login_user(request):
 				# Loop thru the cart and add the items from the database
                 for key,value in converted_cart.items():
                     cart.db_add(product=key, quantity=value)
-
+            isArtist = True if Artist.objects.get(user=user) else False
+            if isArtist:
+                return redirect(reverse('artistAdminPanel', args=[username]))
             return redirect('home')
         else:
             messages.success(request, "There was some error. Please try again.")
@@ -221,18 +225,6 @@ def category(request, keyname):
 def category_summary(request):
     categories = Category.objects.all()
     return render(request, 'category_summary.html', {'categories':categories})
-
-@user_passes_test(is_admin)
-def addProductImage(request):
-    if request.method == 'POST':
-        form = AddProductImageForm(request.POST, request.FILES)
-        if form.is_valid():
-            form.save()
-            return redirect('addProductImage')  # Redirect to success page after submission
-    else:
-        form = AddProductImageForm()
-    
-    return render(request, 'addproduct.html', {'form': form})
 
 def update_profile(request):
     if request.user.is_authenticated:

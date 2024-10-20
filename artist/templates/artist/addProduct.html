@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.js"></script>
+
+<style>
+    .tag-selector {
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 10px;
+        width: 300px;
+    }
+    .tag-item {
+        cursor: pointer;
+        padding: 8px;
+        margin: 5px 0;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        transition: background-color 0.2s, border 0.2s;
+    }
+    .tag-item.selected {
+        background-color: #007bff;
+        color: white;
+        border: 1px solid #007bff;
+    }
+    .tag-item:hover {
+        background-color: #f0f0f0;
+    }
+    .search-input {
+        width: 100%;
+        padding: 5px;
+        margin-bottom: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+</style>
+{% endblock head %}
+{% load static %}
+{% block pagename %}Social Media | {{user.username}}{% endblock pagename %}
+{% block content %}
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Create New Product</h1>
+            <p class="lead fw-normal text-white-50 mb-0"></p>
+        </div>
+    </div>
+</header>
+
+<!--Register Form-->
+<br><br>
+<div class="container">
+    <div class="row">
+        <center>
+<div class="col-8">
+<form method="POST" action="{% url 'artistInfo'%}">
+    {%csrf_token%}
+    {{form.as_p}}
+    <div class="fallback form-control">
+        <label for="images">Upload reference images:</label>
+        <input name="images" id="images" type="file" multiple />
+    </div>
+    <button class="btn btn-secondary" type="submit">
+        Submit
+    </button>
+  </form>
+</div>
+</center>
+</div>
+</div>
+<br><br>
+
+<script>
+    Dropzone.options.myDropzone = {
+        paramName: "images", // The name that will be used to transfer the file
+        maxFilesize: 5, // MB
+        acceptedFiles: ".jpeg,.jpg,.png,.gif",
+        success: function(file, response) {
+            // Handle success
+            console.log("File uploaded successfully:", file);
+        },
+        error: function(file, response) {
+            // Handle error
+            console.error("Upload failed:", response);
+        }
+    };
+</script>
+
+{% endblock content %}

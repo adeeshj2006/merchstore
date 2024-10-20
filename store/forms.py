@@ -65,17 +65,6 @@ class UpdateInfoForm(forms.ModelForm):
         model = Profile
         fields = ('phone', 'address1', 'address2', 'address3', 'city', 'state', 'pincode', )
 
-class AddProductImageForm(forms.ModelForm):
-    class Meta:
-        model = ProductImages
-        fields = ['product', 'index', 'image']
-
-        widgets = {
-            'product': forms.Select(attrs={'class': 'form-control'}),
-            'index': forms.NumberInput(attrs={'class': 'form-control'}),
-            'image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
-        }
-
 class ChangePasswordForm(SetPasswordForm):
     class Meta:
         model = User
