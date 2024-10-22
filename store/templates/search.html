@@ -17,38 +17,39 @@
         <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
             <!-- Products come here -->
             {% for product in products %}
-            <div class="col mb-2">
-            {{product.is_limited}}        
-                    <a href="{% url 'product' product.keyname %}" class="normal-a-link" style="color: black; text-decoration: none;">
+                    <div class="col mb-2">
+                        <a href="{% url 'product' product.keyname %}" class="normal-a-link">
                         <div class="card h-100">
                             <!-- Badges -->
-                            <div class="badge-container position-absolute" style="margin-left: 0.5rem; margin-top: 0.5rem; margin-right:0.5rem;">
+                            <div class="badge-container position-absolute" style="margin-left: 0; margin-top: 0; margin-right:0.5rem;">
                                 {% if product.is_sale %}
-                                    <span class="badge bg-danger">Sale</span>
+                                    <span class="badge bg-badge-red">Sale</span>
                                 {% endif %}
                                 {% if product.is_limited_drop %}
-                                    <span class="badge bg-warning">Limited</span>
+                                    <span class="badge bg-badge-yellow">Limited</span>
                                 {% endif %}
                             </div>
+                            
                             <!-- Product image-->
-                             <div class="no-overflow">
-                                <img class="card-img-top hover-zoom" src="{{product.main_image.image.url}}" alt=".." />
-                             </div>
+                            <div class="no-overflow" style="position:relative; z-index:2;">
+                                <img class="card-img-top hover-zoom" src="{{product.main_image.image.url}}" alt="{{product.name}}" />
+                            </div>
+                            
                             <!-- Product details-->
                             <div class="card-body">
                                 <!-- Product name-->
-                                <h5 class="fw-bolder">{{product.name}}</h5>
+                                <h5 class="fw-bold col-product-name text-truncate">{{product.name}}</h5>
+                                <a href="#" class="normal-a-link" style="position: relative; z-index: 50;"><h6 class="fw-bold col-product-artist">@{{product.artist}}</h6></a>
                                 <!-- Product price-->
                                 {% if product.is_sale %}
-                                <strike>₹ {{product.price}}</strike>  ₹ {{product.sale_price}}
+                                    <strike class="col-product-striked-price">₹ {{product.price}}</strike>  <span class="col-product-price">₹ {{product.sale_price}}</span>
                                 {% else %}
-                                ₹ {{product.price}}                  
+                                    <span class="col-product-price">₹ {{product.price}}</span>
                                 {% endif %}
-
-                            </div>
                         </div>
-                    </a>
-                </div>
+                        </a>
+                        </div>
+                    </div>
             {% endfor %}
         </div>
     </div>

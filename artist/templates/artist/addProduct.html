@@ -55,17 +55,17 @@
     <div class="row">
         <center>
 <div class="col-8">
-<form method="POST" action="{% url 'artistInfo'%}">
+<form method="POST" action="{% url 'addProduct'%}" enctype="multipart/form-data">
     {%csrf_token%}
     {{form.as_p}}
     <div class="fallback form-control">
         <label for="images">Upload reference images:</label>
-        <input name="images" id="images" type="file" multiple />
+        <input name="images" id="images" type="file" multiple required />
     </div>
-    <button class="btn btn-secondary" type="submit">
+    <button class="btn btn-secondary mt-2" type="submit">
         Submit
     </button>
-  </form>
+</form>
 </div>
 </center>
 </div>

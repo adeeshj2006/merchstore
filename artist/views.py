@@ -1,7 +1,8 @@
+from django.urls import reverse
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
 from .forms import ArtistSignUpForm, ArtistInfo, addProductForm
-from store.models import Profile
+from store.models import Profile, ProductImages
 from .models import Artist
 from store.models import Product
 from django.contrib import messages
@@ -24,6 +25,7 @@ def registerArtist(request):
             login(request, user)
             messages.success(request, "Username is available! Please fill in your details.")
             return redirect('artistInfo')
+            
         else:
             if User.objects.filter(username=form.cleaned_data['username']).exists:
                 messages.success(request, 'Username is already taken')
@@ -49,7 +51,7 @@ def artistInfo(request):
                 artist.user = request.user  # Ensure the user is set
                 artist.save()
                 messages.success(request, "Social media links added successfully.")
-                return redirect(f'adminpanel/{request.user.username}')
+                return redirect(reverse('artistAdminPanel', args=[request.user.username]))
             else:
                 print(form.errors)
                 return render(request, 'artist/artistInfo.html', {'user': current_user, 'form': form})
@@ -84,4 +86,21 @@ def addProduct(request):
     user = request.user
     artist = Artist.objects.get(user=user.id)
     form = addProductForm()
+
+    if request.method == 'POST':
+        form = addProductForm(request.POST)
+        if form.is_valid():
+            product = form.save(commit=False)
+            product.keyname = str(product.name).replace(' ', '-')
+            product.artist = artist
+            product.status = 'u'
+            product.save()
+
+            images = request.FILES.getlist('images')
+            for index, image in enumerate(images, start=1):
+                product_image = ProductImages(product=product, index=index, image=image)
+                product_image.save()
+            
+            messages.success(request, "New Product Added. We'll reach out to you once we approve the product.")
+
     return render(request, 'artist/addProduct.html', {'form':form})

@@ -2,7 +2,7 @@ from django import forms
 from django.forms import modelformset_factory
 from django.contrib.auth.models import User
 from .models import Artist
-from store.models import Category, Product, Tag
+from store.models import Category, Product, Tag, ProductImages
 from django.contrib.auth.forms import UserCreationForm
 from .widgets import TagSelectWidget
 

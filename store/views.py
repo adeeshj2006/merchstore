@@ -117,7 +117,7 @@ def search(request):
 
         # Search for products
         foundProducts = True
-        products = Product.objects.filter(Q(name__icontains=searched) | Q(description__icontains=searched) | Q(artist__username__icontains=searched) | Q(category__name__icontains=searched)).order_by("-score")
+        products = Product.objects.filter(Q(name__icontains=searched) | Q(description__icontains=searched)).order_by("-score")
         setProductMainImage(products)
         for product in products:
             Product.updateSearchCount(product)
@@ -153,9 +153,9 @@ def login_user(request):
 				# Loop thru the cart and add the items from the database
                 for key,value in converted_cart.items():
                     cart.db_add(product=key, quantity=value)
-            isArtist = True if Artist.objects.get(user=user) else False
-            if isArtist:
-                return redirect(reverse('artistAdminPanel', args=[username]))
+            # isArtist = True if Artist.objects.get(user=user) else False
+            # if isArtist:
+            #     return redirect(reverse('artistAdminPanel', args=[username]))
             return redirect('home')
         else:
             messages.success(request, "There was some error. Please try again.")
