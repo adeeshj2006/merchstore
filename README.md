@@ -1,4 +1,5 @@
 # Instructions
+* Install miniconda installer (https://repo.anaconda.com/miniconda/Miniconda3-latest-Windows-x86_64.exe) and run the file
 * Download the code as a zip file and unzip.
 * Open command prompt / powershell in the folder
 * Run the following commands
