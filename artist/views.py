@@ -7,7 +7,7 @@ from .models import Artist
 from store.models import Product
 from django.contrib import messages
 from django.contrib.auth.models import User
-from store.views import setProductMainImage
+from store.views import setProductMainImage, getuserdata
 
 
 # Create your views here.
@@ -33,7 +33,7 @@ def registerArtist(request):
                 messages.success(request, 'Email is already registered. Please login')
                 return redirect('login')
             elif form.cleaned_data['password1'] != form.cleaned_data['password2']:
-                messages.error(request, "Passwords don't match.")    
+                messages.error(request, "Passwords don't match.")
             else:
                 messages.success(request, "There was a problem. Please try again.")
             return redirect('registerArtist')
@@ -51,7 +51,7 @@ def artistInfo(request):
                 artist.user = request.user  # Ensure the user is set
                 artist.save()
                 messages.success(request, "Social media links added successfully.")
-                return redirect(reverse('artistAdminPanel', args=[request.user.username]))
+                return redirect(reverse('artistAdminPanel'))
             else:
                 print(form.errors)
                 return render(request, 'artist/artistInfo.html', {'user': current_user, 'form': form})
@@ -60,29 +60,54 @@ def artistInfo(request):
     else:
         return redirect('registerArtist')
 
-def artistAdminPanel(request, username):
+def artistAdminPanel(request):
+    userdata = getuserdata(request)
     user = request.user
-    if user.username == username:
-        artist = Artist.objects.filter(user=user.id).first() or 0
-        if artist:
-            maxprice = int(Product.objects.filter(artist=artist).order_by("-price")[0].price)
-            products = Product.objects.filter(artist = artist).order_by("-score")
-            if len(products) == 0:
-                isProducts = False
-            else:
-                isProducts = True
-            setProductMainImage(products)
-                
-            data = {
-                'maxprice' : maxprice,
-                'products' : products,
-                'isProducts': isProducts,
-            }
-            return render(request, 'artist/adminPanel.html', {'user':user, 'artist':artist, 'data':data})
+    artist = Artist.objects.filter(user=user.id).first() or 0
+    if artist:
+        maxprice = Product.objects.filter(artist=artist).order_by("-price").first()
+        maxprice = int(maxprice.price) if maxprice else 0
+        products = Product.objects.filter(artist = artist).order_by("-score")
+        if len(products) == 0:
+            isProducts = False
+        else:
+            isProducts = True
+        setProductMainImage(products)
+            
+        data = {
+            'maxprice' : maxprice,
+            'products' : products,
+            'isProducts': isProducts,
+        }
+        return render(request, 'artist/adminPanel.html', {'user':user, 'artist':artist, 'data':data, 'userdata':userdata})
+    messages.error(request, "You cannot access this page.")
+    return redirect('home')
+
+def artistHome(request):
+    userdata = getuserdata(request)
+    user = request.user
+    artist = Artist.objects.filter(user=user.id).first() or 0
+    if artist:
+        maxprice = Product.objects.filter(artist=artist).order_by("-price").first()
+        maxprice = int(maxprice.price) if maxprice else 0
+        products = Product.objects.filter(artist=artist).order_by("-score")
+        if len(products) == 0:
+            isProducts = False
+        else:
+            isProducts = True
+        setProductMainImage(products)
+            
+        data = {
+            'maxprice' : maxprice,
+            'products' : products,
+            'isProducts': isProducts,
+        }
+        return render(request, 'artist/artistHome.html', {'userdata':userdata, 'user':user, 'data':data, 'artist':artist})
     messages.error(request, "You cannot access this page.")
     return redirect('home')
 
 def addProduct(request):
+    userdata = getuserdata(request)
     user = request.user
     artist = Artist.objects.get(user=user.id)
     form = addProductForm()
@@ -103,4 +128,4 @@ def addProduct(request):
             
             messages.success(request, "New Product Added. We'll reach out to you once we approve the product.")
 
-    return render(request, 'artist/addProduct.html', {'form':form})
+    return render(request, 'artist/addProduct.html', {'form':form, 'userdata':userdata})

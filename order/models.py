@@ -15,7 +15,7 @@ class Order(models.Model):
     orderID = models.CharField(verbose_name="Order ID", max_length=10, unique=True, blank=True, null=True)
     shipping_address = models.TextField(max_length=500)
     amount = models.DecimalField(max_digits=8, decimal_places=2, default=0)
-    date = models.DateField(auto_now_add=True)
+    date = models.DateTimeField(auto_now=True)
     status = models.CharField(max_length=1, choices=status_choices.choices, default='u')
     isCancelled = models.BooleanField(default=False)
     isReturned = models.BooleanField(default=False)
@@ -38,6 +38,7 @@ class OrderItem(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     quantity = models.PositiveSmallIntegerField(default=1)
     price = models.PositiveIntegerField(editable=False, default=0)
+    date = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f'{str(self.order.pk)} - {self.product.name} x {self.quantity}'

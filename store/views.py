@@ -1,6 +1,5 @@
-from django.http import JsonResponse
 from django.shortcuts import render, redirect
-from .models import Product, Category, Profile, ProductImages
+from .models import Product, Category, Profile, ProductImages, SearchQueries
 from django.contrib.auth.decorators import user_passes_test
 from cart.cart import Cart
 from django.contrib.auth import authenticate, login, logout
@@ -19,6 +18,24 @@ from django.utils import timezone
 #     all_products = Product.objects.all()
 #     all_categories = Category.objects.all()
 
+
+def getuserdata(request):
+    user = request.user
+    if user.is_authenticated:
+        isArtist = Artist.objects.filter(user=user) or 0
+        isSuper = user.is_superuser
+    else:
+        isArtist = False
+        isSuper = False
+
+
+    userdata = {
+        'user': user,
+        'isArtist' : isArtist,
+        'isSuper': isSuper
+
+    }
+    return userdata
 def setScore(queryset=Product.objects.all()):
     for product in queryset:
         # Parameters
@@ -77,16 +94,21 @@ def setProductMainImage(queryset, index=1):
         product.main_image = ProductImages.objects.get(product=product, index=index)
 def increaseLoads(queryset):
     for product in queryset:
-        Product.updateLoadCount(product)
+        product.updateLoadCount()
 def is_admin(user):
     return user.is_superuser
-
 def notYet(request):
     return render(request, 'notYet.html', {})
 
 def home(request):
+    userdata = getuserdata(request)
+    if userdata['isArtist']:
+        return redirect('artistHome')
+    # elif userdata['isSuper']:
+    #     return redirect('admin-home')
     allProducts = Product.objects.all()
     setScore()
+
     bestPicks = allProducts.order_by("-score", "-views", "pk")[:4]
     mostViewed = allProducts.order_by("-views", "-score", "pk")[:4]
     bestDeals = allProducts.order_by("-discount", "pk")[:4]
@@ -105,7 +127,7 @@ def home(request):
         setProductMainImage(queryset)
 
 
-    return render(request, 'home.html', {'data':data})
+    return render(request, 'home.html', {'data':data, 'userdata':userdata})
 
 def search(request):
     setScore()
@@ -115,6 +137,11 @@ def search(request):
         if searched == "":
             return redirect('home')    
 
+        # Add Search to DB
+        user = request.user if request.user.is_authenticated else User.objects.get(id=1)
+        searchQuery = SearchQueries(query = searched, user = user)
+        searchQuery.save()
+        
         # Search for products
         foundProducts = True
         products = Product.objects.filter(Q(name__icontains=searched) | Q(description__icontains=searched)).order_by("-score")
@@ -123,14 +150,16 @@ def search(request):
             Product.updateSearchCount(product)
         if not products:
             foundProducts = False
+        userdata = getuserdata(request)
 
-        return render(request, 'search.html', {'searched':searched, 'products':products, 'foundProducts':foundProducts})
+        return render(request, 'search.html', {'searched':searched, 'products':products, 'foundProducts':foundProducts, 'userdata':userdata})
     else:
         return redirect('home')
 
 def discover(request):
+    userdata = getuserdata(request)
     setScore()
-    return render(request, 'discover.html', {})
+    return render(request, 'discover.html', {'userdata':userdata})
 
 def login_user(request):
     if request.method == "POST":
@@ -199,6 +228,7 @@ def logout_user(request):
     return redirect('home')
 
 def product(request, keyname):
+    userdata = getuserdata(request)
     setScore()
     product = Product.objects.get(keyname = keyname)
     images = ProductImages.objects.filter(product = product).order_by("index")
@@ -209,25 +239,30 @@ def product(request, keyname):
         "empty_stars": ['*'] * (5 - (int(product.rating)) - (1 if ((product.rating - int(product.rating)) >= 0.5) else 0))
     }
     product.maxQ = range(1, product.maxQuantityPerOrder+1)
-    return render(request, 'product.html', {'product':product, 'pdt_images':images})
+    return render(request, 'product.html', {'product':product, 'pdt_images':images, 'userdata':userdata})
 
 def category(request, keyname):
     setScore()
     try:
+        userdata = getuserdata(request)
         categories = Category.objects.all()
         category = Category.objects.get(keyname = keyname)
         products = Product.objects.filter(category=category)
-        return render(request, 'category.html', {'products':products, 'category':category, 'categories':categories})
+        increaseLoads(products)
+        setProductMainImage(products)
+        return render(request, 'category.html', {'products':products, 'category':category, 'categories':categories,'userdata':userdata})
     except:
         messages.success(request, "Category does not exist!")
         return redirect('home')
     
 def category_summary(request):
+    userdata = getuserdata(request)
     categories = Category.objects.all()
-    return render(request, 'category_summary.html', {'categories':categories})
+    return render(request, 'category_summary.html', {'categories':categories, 'userdata':userdata})
 
 def update_profile(request):
     if request.user.is_authenticated:
+        userdata = getuserdata(request)
         current_user = User.objects.get(id = request.user.id)
         user_form = UpdateUserForm(request.POST or None, instance = current_user)
 
@@ -236,7 +271,7 @@ def update_profile(request):
             login(request, current_user)
             messages.success(request, "Profile has been updated!")
             return redirect('home')
-        return render(request, 'update_profile.html', {'user_form':user_form})
+        return render(request, 'update_profile.html', {'user_form':user_form, 'userdata':userdata})
     else:
         messages.success(request, "You must be logged in to view this page.")
         return redirect('home')
@@ -259,7 +294,8 @@ def update_password(request):
 
 
         else:
-            context = {'form': ChangePasswordForm(current_user)}
+            userdata = getuserdata(request)
+            context = {'form': ChangePasswordForm(current_user), 'userdata':userdata}
             return render(request, 'update_password.html', context)
     else:
         messages.success(request, "You are not logged in!")
@@ -269,12 +305,12 @@ def update_info(request):
     if request.user.is_authenticated:
         current_user = Profile.objects.get(user__id=request.user.id)
         form = UpdateInfoForm(request.POST or None, instance = current_user)
-
+        userdata = getuserdata(request)
         if form.is_valid():
             form.save()
             messages.success(request, "Profile is complete!")
             return redirect('home')
-        return render(request, 'update_info.html', {'form':form})
+        return render(request, 'update_info.html', {'form':form, 'userdata':userdata})
     else:
         messages.success(request, "You must be logged in to view this page.")
         return redirect('home')

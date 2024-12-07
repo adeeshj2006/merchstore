@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{%block head%}
+    <!-- Hi -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/14.6.3/nouislider.min.css">
+    <style>
+        .filter-icon {
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .filter-icon {
+                display: inline-block;
+                margin-right: 15px;
+            }
+            .filter-form {
+                display: none;
+            }
+            .filter-form.collapse.show {
+                display: block;
+            }
+        }
+        #priceSlider {
+            margin-top: 10px;
+        }
+    </style>
+{%endblock head%}
+{% block pagename %}Admin Panel | {{user.username}}{% endblock pagename %}
+{% block content %}
+
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">{{user.username}}</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Admin Panel</p>
+        </div>
+    </div>
+</header>
+<section class="py-5">
+    <div class="container px-4 px-lg-5 mt-5">
+        <a href="{% url 'addProduct' %}" class="btn btn-primary">Create Product</a>
+        {% comment %} <form class="row g-3">
+            <!-- Sort By -->
+            <div class="col-md-3">
+                <label for="sortBy" class="form-label">Sort By</label>
+                <select id="sortBy" class="form-select">
+                    <option selected>Choose...</option>
+                    <option value="priceAsc">Price: Low to High</option>
+                    <option value="priceDesc">Price: High to Low</option>
+                    <option value="newest">Newest Arrivals</option>
+                    <option value="popularity">Most Popular</option>
+                </select>
+            </div>
+
+            <!-- Category Type -->
+            <div class="col-md-3">
+                <label class="form-label">Category</label>
+                <select class="form-select" aria-label="Category select">
+                    <option selected>Choose...</option>
+                    <option value="electronics">Electronics</option>
+                    <option value="clothing">Clothing</option>
+                    <option value="home">Home & Garden</option>
+                    <option value="sports">Sports</option>
+                </select>
+            </div>
+
+            <!-- Price Range -->
+            <div class="col-md-4">
+                <label class="form-label">Price Range</label>
+                <div id="priceSlider"></div>
+                <div class="d-flex justify-content-between mt-2">
+                    <span id="minPriceLabel">0</span>
+                    <span id="maxPriceLabel">1000</span>
+                </div>
+                <input type="" id="minPrice" value="0">
+                <input type="" id="maxPrice" value="1000">
+            </div>
+
+            <!-- Additional Filters -->
+            <div class="col-md-2">
+                <h5>Additional Filters</h5>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="freeShipping">
+                    <label class="form-check-label" for="freeShipping">Free Shipping</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="onSale">
+                    <label class="form-check-label" for="onSale">On Sale</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+            </div>
+        </form> {% endcomment %}
+    </div>
+</section>
+<section class="py-5">
+    <div class="container px-4 px-lg-5 mt-5">
+        <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
+            <!-- Products come here -->
+            {% for product in data.products %}
+            <div class="col mb-2">
+            {{product.is_limited}}        
+                    <a href="{% url 'product' product.keyname %}" class="normal-a-link" style="color: black; text-decoration: none;">
+                        <div class="card h-100">
+                            <!-- Badges -->
+                            <div class="badge-container position-absolute" style="margin-left: 0.5rem; margin-top: 0.5rem; margin-right:0.5rem;">
+                                {% if product.is_sale %}
+                                    <span class="badge bg-danger">Sale</span>
+                                {% endif %}
+                                {% if product.is_limited_drop %}
+                                    <span class="badge bg-warning">Limited</span>
+                                {% endif %}
+                            </div>
+                            <!-- Product image-->
+                             <div class="no-overflow">
+                                <img class="card-img-top hover-zoom" src="{{product.main_image.image.url}}" alt="{{product.name}}" />
+                             </div>
+                            <!-- Product details-->
+                            <div class="card-body">
+                                <!-- Product name-->
+                                <h5 class="fw-bolder">{{product.name}}</h5>
+                                <!-- Product price-->
+                                {% if product.is_sale %}
+                                <strike>₹ {{product.price}}</strike>  ₹ {{product.sale_price}}
+                                {% else %}
+                                ₹ {{product.price}}                  
+                                {% endif %}
+
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/14.6.3/nouislider.min.js"></script>
+<script>
+    const slider = document.getElementById('priceSlider');
+    const minPriceLabel = document.getElementById('minPriceLabel');
+    const maxPriceLabel = document.getElementById('maxPriceLabel');
+    const minPriceInput = document.getElementById('minPrice');
+    const maxPriceInput = document.getElementById('maxPrice');
+
+    noUiSlider.create(slider, {
+        start: [0, {{data.maxprice}}],
+        connect: true,
+        range: {
+            'min': 0,
+            'max': {{data.maxprice}}
+        },
+        step: 20
+    });
+
+    slider.noUiSlider.on('update', function(values, handle) {
+        if (handle === 0) {
+            minPriceLabel.innerHTML = Math.round(values[0]);
+            minPriceInput.value = Math.round(values[0]);
+        } else {
+            maxPriceLabel.innerHTML = Math.round(values[1]);
+            maxPriceInput.value = Math.round(values[1]);
+        }
+    });
+</script>
+{% endblock content %}

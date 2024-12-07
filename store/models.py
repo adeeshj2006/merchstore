@@ -1,6 +1,5 @@
 from django.db import models, transaction
-import datetime
-from django.contrib.auth.models import User, AbstractUser
+from django.contrib.auth.models import User, AbstractUser, Group, Permission
 from django.db.models.signals import post_save
 from artist.models import Artist
 
@@ -83,27 +82,49 @@ class Product(models.Model): # Products
     class statusOfProduct(models.TextChoices):
         underReview = 'u', 'Under Review'
         approved = 'a', 'Approved'
+    class materialChoices(models.TextChoices):
+        cotton = 'c', "cotton"
+        wool = 'w', "wool"
+        polyester = 'p', "polyester"
+        mix1 = 'm', "20% Cotton, 80% Polyester"
+    class careInstructionsChoices(models.TextChoices):
+        a = 'a', "..."
+        b = 'b', "..."
+        c = 'c', "..."
+        d = 'd', "..."
 
-    # Main Details
+    # Product Information
+    # # Basic Details:
     name = models.CharField(max_length=100)
     keyname = models.CharField(max_length=100, default="", unique=True)
-    price = models.DecimalField(default=0, max_digits=7, decimal_places=2)
-    artist = models.ForeignKey(Artist, verbose_name="Artist", on_delete=models.CASCADE, default=1)
-    status = models.CharField(max_length=1, choices=statusOfProduct.choices, default='u')
-
-    # Other Details
     category = models.ForeignKey(Category, on_delete=models.CASCADE, default=1)
     description = models.CharField(max_length=1000, default='', blank=True, null=True)
-    sizes = models.ManyToManyField(Size, blank=True)
-    maxQuantityPerOrder = models.PositiveSmallIntegerField(default=5)
-    date = models.DateField(auto_now_add=True)
     tags = models.ManyToManyField(Tag, verbose_name="Tags")
-    score = models.PositiveSmallIntegerField(default=1)
-
+    price = models.DecimalField(default=0, max_digits=7, decimal_places=2)
     # Sales Part
     is_sale = models.BooleanField(default=False)
     sale_price = models.DecimalField(default=0, max_digits=7, decimal_places=2)
     discount = models.SmallIntegerField(default=0, editable=False)
+    
+    availableStock = models.IntegerField(default=0)
+    sizes = models.ManyToManyField(Size, blank=True)
+    artist = models.ForeignKey(Artist, verbose_name="Artist", on_delete=models.CASCADE, default=1)
+    status = models.CharField(max_length=1, choices=statusOfProduct.choices, default='u')
+
+    # # Extra Info
+    weight = models.DecimalField(max_digits=5, decimal_places=4, verbose_name="Weight (in kg)", default=0.0) # Always in KG
+    dimensions = models.TextField(max_length=50, default="")
+    material = models.CharField(max_length=1, choices=materialChoices.choices, default='c')
+    careInstructions = models.CharField(max_length=1, choices=careInstructionsChoices.choices, default='a')
+    warranty = models.TextField(max_length=50, default="")
+    perks = models.TextField(max_length=100, default="")
+
+
+
+    # Other Details
+    maxQuantityPerOrder = models.PositiveSmallIntegerField(default=5)
+    date = models.DateField(auto_now_add=True)
+    score = models.PositiveSmallIntegerField(default=1)
     
     # Limited drop
     is_limited_drop = models.BooleanField(default=False)
@@ -131,9 +152,12 @@ class Product(models.Model): # Products
                 self.discount = 0
         super().save(*args, **kwargs)
     
-    def updateLoadCount(product):
-        product.loads += 1
-        product.save()
+    def updateLoadCount(self):
+        with transaction.atomic():
+            product = Product.objects.select_for_update().get(id=self.id)
+            product.loads += 1
+            product.save()
+        product.refresh_from_db()
 
     def updateViewsCount(product):
         product.views += 1
@@ -142,8 +166,6 @@ class Product(models.Model): # Products
     def updateSearchCount(product):
         product.searches += 1
         product.save()
-
-
 
     def updateProductCartCount(self):
         with transaction.atomic():
@@ -186,3 +208,31 @@ class ProductImages(models.Model): # Images for Products
 class DiscountsAndOffers(models.Model):
     products = models.ManyToManyField(Product)
     discountPercentage = models.DecimalField(name="Discount (in %)", max_digits=4, decimal_places=2)
+
+class SearchQueries(models.Model):
+    query = models.CharField(max_length=50)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
+    date = models.DateTimeField(auto_now=True, auto_now_add=False)
+    
+    def __str__(self):
+        return str(self.id)
+
+class User(AbstractUser):
+    # Add custom fields for your user if any
+    
+    # Override the groups and user_permissions fields
+    groups = models.ManyToManyField(
+        Group,
+        related_name='store_user_set',  # Add a unique related_name
+        blank=True,
+        help_text='The groups this user belongs to.',
+        verbose_name='groups'
+    )
+
+    user_permissions = models.ManyToManyField(
+        Permission,
+        related_name='store_user_permissions_set',  # Add a unique related_name
+        blank=True,
+        help_text='Specific permissions for this user.',
+        verbose_name='user permissions'
+    )
