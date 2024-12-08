@@ -1,4 +1,5 @@
 # Instructions
+* Download the project and unzip the zip file
 * Open command prompt / powershell in the folder
 * Run the following commands
     * python -m venv venv

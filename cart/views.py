@@ -1,5 +1,6 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render
 from .cart import Cart
+from .models import CartQuery
 from store.models import Product
 from django.http import JsonResponse
 from django.contrib import messages
@@ -22,6 +23,8 @@ def cart_add(request):
             product = Product.objects.get(id=product_id)
             product.updateProductCartCount()
             cart.add(product=product, quantity=product_qty)
+            query = CartQuery(user=request.user, product=product, action='a', quantity=product_qty)
+            query.save()
 
             # Set the success message
             messages.success(request, "Product added to the cart!")
@@ -37,7 +40,6 @@ def cart_add(request):
         response = JsonResponse({'qty': cart_quantity, 'messages': messages_list})
 
         return response
-
 
 def cart_summary(request):
 	# Get the cart
@@ -64,6 +66,8 @@ def cart_delete(request):
         product_id = int(request.POST.get('product_id'))
         # Call delete fn
         cart.delete(product=product_id)
+        query = CartQuery(user=request.user, product=Product.objects.get(id=product_id), action='r', quantity=0)
+        query.save()
         response = JsonResponse({'product':product_id})
         messages.success(request, ("Product removed from the cart!"))
         return response
@@ -74,7 +78,8 @@ def cart_update(request):
         # Get Stuff
         product_id = int(request.POST.get('product_id'))
         product_qty = int(request.POST.get('product_qty'))
-
+        query = CartQuery(user=request.user, product=Product.objects.get(id=product_id), action='a', quantity=product_qty)
+        query.save()
         cart.update(product=product_id, quantity=product_qty)
         response = JsonResponse({'qty':product_qty})
         messages.success(request, ("Cart has been updated!"))

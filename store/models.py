@@ -216,23 +216,3 @@ class SearchQueries(models.Model):
     
     def __str__(self):
         return str(self.id)
-
-class User(AbstractUser):
-    # Add custom fields for your user if any
-    
-    # Override the groups and user_permissions fields
-    groups = models.ManyToManyField(
-        Group,
-        related_name='store_user_set',  # Add a unique related_name
-        blank=True,
-        help_text='The groups this user belongs to.',
-        verbose_name='groups'
-    )
-
-    user_permissions = models.ManyToManyField(
-        Permission,
-        related_name='store_user_permissions_set',  # Add a unique related_name
-        blank=True,
-        help_text='Specific permissions for this user.',
-        verbose_name='user permissions'
-    )
