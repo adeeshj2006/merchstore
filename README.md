@@ -26,6 +26,34 @@ and a checkout/order pipeline.
 - **Engagement metrics** — view/load/cart counters updated with atomic `SELECT … FOR UPDATE` transactions
 - Custom Bootstrap 5 theme on a "creamy" palette
 
+## Screenshots
+
+### Browsing & discovery
+
+| Home | Categories | Category listing |
+|------|------------|------------------|
+| ![Home page with Best Picks and Most Viewed](screenshots/01-home.png) | ![Browse by category](screenshots/04-categories.png) | ![T-shirt category listing](screenshots/05-category-tshirts.png) |
+
+| Product detail | Login | Logged-in home |
+|----------------|-------|----------------|
+| ![Product detail with images, ratings, offers and sizes](screenshots/06-product-detail.png) | ![Login page](screenshots/02-login.png) | ![Personalised home after login](screenshots/03-home-logged-in.png) |
+
+### Cart & checkout flow
+
+| Cart | Confirm details | Confirm order |
+|------|-----------------|---------------|
+| ![Shopping cart with order summary](screenshots/07-cart.png) | ![Confirm name and contact details](screenshots/08-checkout-details.png) | ![Confirm order with totals](screenshots/09-checkout-order.png) |
+
+| Order placed | Track order |
+|--------------|-------------|
+| ![Order placed confirmation](screenshots/10-order-placed.png) | ![Track order status](screenshots/11-track-order.png) |
+
+### Artist / seller
+
+| Admin panel | Add product |
+|-------------|-------------|
+| ![Artist admin panel listing their products](screenshots/12-artist-admin.png) | ![Create new product form with tags](screenshots/13-add-product.png) |
+
 ## Tech Stack
 
 - **Backend:** Django 5.1 (Python)
